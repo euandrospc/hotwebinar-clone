@@ -22,8 +22,9 @@ export function CountdownView({ w, video }: { w: PublicWebinar; video: PublicVid
     if (!w.startDate) return;
     const end = new Date(w.startDate).getTime();
     let lastRefresh = 0;
-    // Spread entry over 10s so every waiting viewer doesn't hit the server in the same second.
-    const enterAt = end + Math.random() * 10_000;
+    // Spread entry over 3s so every waiting viewer doesn't hit the server in the same second; a 1000-viewer
+    // load test entered everyone within 3s, while a 10s window only delayed people.
+    const enterAt = end + Math.random() * 3_000;
     const tick = () => {
       const r = Math.max(0, Math.floor((end - Date.now()) / 1000));
       setRemaining(r);
