@@ -12,6 +12,7 @@ import { maybeFireEnterWebhook } from "@/lib/webhook";
 import { isReservedSlug } from "@/lib/slug-blacklist";
 import { getClientIp, hasValidGeo } from "@/lib/geoip";
 import { queueLeadGeo } from "@/server/geoip-queue";
+import { getLiveWebinar } from "@/server/live-webinar";
 import { CountdownView } from "../_components/countdown-view";
 import { ClosedView } from "../_components/closed-view";
 import { PlayerShell } from "../_components/player-shell";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   if (isReservedSlug(slug)) return { title: "Live" };
-  const w = await prisma.webinar.findUnique({ where: { slug }, select: { title: true, name: true } });
+  const w = await getLiveWebinar(slug);
   const title = w?.title || w?.name || "Live";
   return { title };
 }
@@ -29,14 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LivePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (isReservedSlug(slug)) notFound();
-  const found = await prisma.webinar.findUnique({
-    where: { slug },
-    include: {
-      video: true,
-      chatMessages: { orderBy: { showAtSec: "asc" } },
-      saleNotifications: { orderBy: { showAtSec: "asc" } }
-    }
-  });
+  const found = await getLiveWebinar(slug);
   if (!found || found.status !== "ACTIVE") notFound();
   const w = withOccurrence(found, new Date());
 

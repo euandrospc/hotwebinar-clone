@@ -22,11 +22,13 @@ export function CountdownView({ w, video }: { w: PublicWebinar; video: PublicVid
     if (!w.startDate) return;
     const end = new Date(w.startDate).getTime();
     let lastRefresh = 0;
+    // Spread entry over 10s so every waiting viewer doesn't hit the server in the same second.
+    const enterAt = end + Math.random() * 10_000;
     const tick = () => {
       const r = Math.max(0, Math.floor((end - Date.now()) / 1000));
       setRemaining(r);
       // Client clock may run ahead of the server: retry every 5s, not every second.
-      if (r === 0 && Date.now() - lastRefresh >= 5000) {
+      if (Date.now() >= enterAt && Date.now() - lastRefresh >= 5000) {
         lastRefresh = Date.now();
         router.refresh();
       }

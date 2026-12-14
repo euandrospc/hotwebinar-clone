@@ -1,3 +1,4 @@
+import { clearLiveWebinarCache } from "@/server/live-webinar";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "db";
 import { signLeadCookie } from "@/lib/lead-session";
@@ -28,6 +29,8 @@ beforeEach(async () => {
   requestHeaders = new Headers({ "x-forwarded-for": "8.8.8.8, 10.0.0.2" });
   fetchMock.mockClear();
   vi.stubGlobal("fetch", fetchMock);
+  // The live page caches webinars per slug; each test recreates "live-geo" with a new id.
+  clearLiveWebinarCache();
   await prisma.geoIpLookup.deleteMany({});
   await prisma.geoIpProviderState.deleteMany({});
   await prisma.webhookDelivery.deleteMany({});
